@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Course - ' + ${course.name}">Course</title>
+    <link rel="stylesheet" href="/assets/css/style-starter.css">
+</head>
+<body>
+
+<div th:replace="~{header :: header}">...</div>
+
+<section class="inner-banner py-5">
+    <div class="w3l-breadcrumb py-lg-5">
+        <div class="container pt-4 pb-sm-4">
+            <h4 class="inner-text-title pt-5" th:text="${course.name}">Course</h4>
+        </div>
+    </div>
+</section>
+
+<section class="w3l-contact py-5">
+    <div class="container py-md-5 py-4">
+
+        <div class="alert alert-danger" th:if="${uploadError}" th:text="${uploadError}"></div>
+        <div class="alert alert-success" th:if="${uploadSuccess}" th:text="${uploadSuccess}"></div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <h5 class="footer-title-29 mb-3">Upload material (PDF, max 10MB, max 8 docs)</h5>
+
+                <form th:action="@{/lecturer/course/{id}/materials/upload(id=${course.courseId})}"
+                      method="post"
+                      enctype="multipart/form-data">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                    <input type="file" name="file" accept="application/pdf" class="contact-input" required />
+                    <button type="submit" class="btn btn-style btn-style-3 mt-2">Upload</button>
+                </form>
+            </div>
+
+            <div class="col-md-6 text-end">
+                <a class="btn btn-style btn-style-3"
+                   th:href="@{/lecturer/course/{id}/students(id=${course.courseId})}">
+                    View Students
+                </a>
+                <a class="btn btn-style btn-style-3"
+                   th:href="@{/lecturer/dashboard}">
+                    Back
+                </a>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+
+        <h5 class="footer-title-29 mb-3">
+            Materials (<span th:text="${materialsCount}">0</span>/8)
+        </h5>
+
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                <tr>
+                    <th>File name</th>
+                    <th>Type</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(materials)}">
+                    <td colspan="3">No materials uploaded yet.</td>
+                </tr>
+
+                <tr th:each="m : ${materials}">
+                    <td th:text="${m.fileName}">file.pdf</td>
+                    <td th:text="${m.contentType}">application/pdf</td>
+                    <td>
+                        <a class="btn btn-style btn-style-3"
+                           th:href="@{/lecturer/course/{courseId}/materials/{materialId}/download(courseId=${course.courseId}, materialId=${m.materialId})}">
+                            Download
+                        </a>
+
+                        <form th:action="@{/lecturer/course/{courseId}/materials/{materialId}/delete(courseId=${course.courseId}, materialId=${m.materialId})}"
+                              method="post"
+                              style="display:inline;">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <button type="submit" class="btn btn-style btn-style-3">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</section>
+
+<div th:replace="~{footer :: footer}">...</div>
+
+<!-- Js scripts (same as other pages so dark mode works) -->
+<button onclick="topFunction()" id="movetop" title="Go to top">
+    <span class="fas fa-level-up-alt" aria-hidden="true"></span>
+</button>
+<script>
+    window.onscroll = function () { scrollFunction() };
+
+    function scrollFunction() {
+        if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+            document.getElementById("movetop").style.display = "block";
+        } else {
+            document.getElementById("movetop").style.display = "none";
+        }
+    }
+
+    function topFunction() {
+        document.body.scrollTop = 0;
+        document.documentElement.scrollTop = 0;
+    }
+</script>
+
+<script src="/assets/js/jquery-3.3.1.min.js"></script>
+<script src="/assets/js/theme-change.js"></script>
+
+<script>
+    $(window).on("scroll", function () {
+        var scroll = $(window).scrollTop();
+        if (scroll >= 80) {
+            $("#site-header").addClass("nav-fixed");
+        } else {
+            $("#site-header").removeClass("nav-fixed");
+        }
+    });
+
+    $(".navbar-toggler").on("click", function () {
+        $("header").toggleClass("active");
+    });
+
+    $(document).on("ready", function () {
+        if ($(window).width() > 991) {
+            $("header").removeClass("active");
+        }
+        $(window).on("resize", function () {
+            if ($(window).width() > 991) {
+                $("header").removeClass("active");
+            }
+        });
+    });
+</script>
+
+<script>
+    $(function () {
+        $('.navbar-toggler').click(function () {
+            $('body').toggleClass('noscroll');
+        })
+    });
+</script>
+
+<script src="/assets/js/bootstrap.min.js"></script>
+</body>
+</html>

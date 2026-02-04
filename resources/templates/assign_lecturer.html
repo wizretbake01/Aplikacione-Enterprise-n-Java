@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Assign Lecturer</title>
+    <link rel="stylesheet" href="/assets/css/style-starter.css">
+
+    <style>
+        /* Dark mode fixes for modals + inputs on this page */
+        body.dark .modal-content {
+            background: #0b1320;
+            color: #e5e7eb;
+            border: 1px solid rgba(255,255,255,.08);
+        }
+
+        body.dark .modal-header,
+        body.dark .modal-footer {
+            border-color: rgba(255,255,255,.10) !important;
+        }
+
+        body.dark .modal-title {
+            color: #e5e7eb;
+        }
+
+        body.dark .modal .close,
+        body.dark .modal .btn-close {
+            filter: invert(1) grayscale(1);
+        }
+
+        body.dark .modal label {
+            color: #e5e7eb;
+        }
+
+        body.dark .modal .contact-input,
+        body.dark .modal .form-control,
+        body.dark .modal select.contact-input {
+            background: rgba(255,255,255,.06);
+            color: #e5e7eb;
+            border: 1px solid rgba(255,255,255,.14);
+        }
+
+        body.dark .modal .contact-input::placeholder,
+        body.dark .modal .form-control::placeholder {
+            color: rgba(229,231,235,.65);
+        }
+
+        body.dark .modal .form-control:focus {
+            outline: none;
+            box-shadow: 0 0 0 .2rem rgba(59,130,246,.25);
+            border-color: rgba(59,130,246,.55);
+        }
+    /* Fix: avoid "pure black filled" inputs inside Create Lecturer modal */
+    body.dark #createLecturerModal .contact-input,
+    body.dark #createLecturerModal .form-control,
+    body.dark #createLecturerModal select.contact-input {
+        background-color: #111827 !important;          /* dark gray (not pure black) */
+        color: #e5e7eb !important;
+        -webkit-text-fill-color: #e5e7eb !important;   /* helps Chrome autofill / dark quirks */
+        border: 1px solid rgba(255,255,255,.18) !important;
+    }
+
+    body.dark #createLecturerModal .contact-input::placeholder,
+    body.dark #createLecturerModal .form-control::placeholder {
+        color: rgba(229,231,235,.65) !important;
+        -webkit-text-fill-color: rgba(229,231,235,.65) !important;
+    }
+
+    body.dark #createLecturerModal .contact-input:focus,
+    body.dark #createLecturerModal .form-control:focus {
+        border-color: rgba(59,130,246,.55) !important;
+        box-shadow: 0 0 0 .2rem rgba(59,130,246,.25) !important;
+        outline: none;
+    }
+
+    /* Chrome autofill fix */
+    body.dark #createLecturerModal input.form-control:-webkit-autofill {
+        -webkit-box-shadow: 0 0 0 1000px #111827 inset !important;
+        -webkit-text-fill-color: #e5e7eb !important;
+        transition: background-color 9999s ease-in-out 0s;
+    }
+</style>
+<style>
+    /* Force these modals to stay light even in dark mode */
+    body.dark #createLecturerModal .modal-content,
+    body.dark #deleteLecturerModal .modal-content {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid rgba(0,0,0,.12) !important;
+    }
+
+    body.dark #createLecturerModal .modal-title,
+    body.dark #deleteLecturerModal .modal-title,
+    body.dark #createLecturerModal label,
+    body.dark #deleteLecturerModal label {
+        color: #111827 !important;
+    }
+
+    body.dark #createLecturerModal .contact-input,
+    body.dark #createLecturerModal .form-control,
+    body.dark #createLecturerModal select.contact-input,
+    body.dark #deleteLecturerModal .contact-input,
+    body.dark #deleteLecturerModal .form-control,
+    body.dark #deleteLecturerModal select.contact-input {
+        background: #ffffff !important;
+        color: #111827 !important;
+        -webkit-text-fill-color: #111827 !important;
+        border: 1px solid rgba(0,0,0,.20) !important;
+    }
+
+    body.dark #createLecturerModal .close,
+    body.dark #deleteLecturerModal .close,
+    body.dark #createLecturerModal .btn-close,
+    body.dark #deleteLecturerModal .btn-close {
+        filter: none !important;
+    }
+</style>
+<style>
+    /* Force these modals to stay light even in dark mode */
+    body.dark #createLecturerModal .modal-content,
+    body.dark #deleteLecturerModal .modal-content {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid rgba(0,0,0,.12) !important;
+    }
+
+    body.dark #createLecturerModal .modal-title,
+    body.dark #deleteLecturerModal .modal-title,
+    body.dark #createLecturerModal label,
+    body.dark #deleteLecturerModal label {
+        color: #111827 !important;
+    }
+
+    body.dark #createLecturerModal .contact-input,
+    body.dark #createLecturerModal .form-control,
+    body.dark #createLecturerModal select.contact-input,
+    body.dark #deleteLecturerModal .contact-input,
+    body.dark #deleteLecturerModal .form-control,
+    body.dark #deleteLecturerModal select.contact-input {
+        background: #ffffff !important;
+        color: #111827 !important;
+        -webkit-text-fill-color: #111827 !important;
+        border: 1px solid rgba(0,0,0,.20) !important;
+    }
+
+    body.dark #createLecturerModal .close,
+    body.dark #deleteLecturerModal .close,
+    body.dark #createLecturerModal .btn-close,
+    body.dark #deleteLecturerModal .btn-close {
+        filter: none !important;
+    }
+</style>
+<style>
+    /* ✅ Dark mode: highlight ONLY inside Create Lecturer modal */
+    body.dark #createLecturerModal .contact-input:focus {
+        outline: none;
+        border-color: rgba(59,130,246,.75) !important;
+        box-shadow: 0 0 0 .2rem rgba(59,130,246,.25) !important;
+    }
+
+    /* Optional: make placeholder more readable in dark mode */
+    body.dark #createLecturerModal .contact-input::placeholder {
+        color: rgba(229,231,235,.65) !important;
+    }
+</style>
+</head>
+<body>
+
+<div th:replace="~{header :: header}">...</div>
+
+<section class="inner-banner py-5">
+    <div class="w3l-breadcrumb py-lg-5">
+        <div class="container pt-4 pb-sm-4">
+            <h4 class="inner-text-title pt-5">Admin</h4>
+            <ul class="breadcrumbs-custom-path">
+                <li><a th:href="@{/dashboard}">Dashboard</a></li>
+                <li class="active"><i class="fas fa-angle-right"></i>Assign Lecturer</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="w3l-contact py-5" id="contact">
+    <div class="container py-md-5 py-4">
+
+        <div class="title-main text-center mx-auto mb-md-5 mb-4" style="max-width:700px;">
+            <h3 class="title-style">Assign Lecturer to Course</h3>
+        </div>
+
+        <div class="row login-block">
+            <div class="col-md-10 login-center">
+
+                <div class="alert alert-danger" th:if="${createError}" th:text="${createError}"></div>
+                <div class="alert alert-success" th:if="${createSuccess}" th:text="${createSuccess}"></div>
+
+                <div class="alert alert-danger" th:if="${assignError}" th:text="${assignError}"></div>
+                <div class="alert alert-success" th:if="${assignSuccess}" th:text="${assignSuccess}"></div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Current Lecturer</th>
+                            <th>Assign New Lecturer</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(courses)}">
+                            <td colspan="3">No courses found.</td>
+                        </tr>
+
+                        <tr th:each="c : ${courses}">
+                            <td th:text="${c.name}">Course Name</td>
+
+                            <td>
+                                <div th:if="${c.lecturer != null}">
+                                    <span th:text="${c.lecturer.name + ' (' + c.lecturer.email + ')'}">Lecturer Name</span>
+
+            <form th:action="@{/admin/assignLecturer}" method="post" style="display:inline;margin-left:10px;">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <input type="hidden" name="courseId" th:value="${c.courseId}" />
+                <input type="hidden" name="lecturerId" value="0" />
+                <button type="submit" class="btn btn-style btn-style-3">Unassign</button>
+            </form>
+        </div>
+
+        <span th:if="${c.lecturer == null}">Not assigned</span>
+    </td>
+
+    <td>
+        <form th:action="@{/admin/assignLecturer}" method="post" class="signin-form" style="margin:0;">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <input type="hidden" name="courseId" th:value="${c.courseId}" />
+
+            <div class="input-grids">
+                <select class="contact-input" name="lecturerId" required>
+                    <option value="" disabled selected>Select lecturer</option>
+                    <option th:each="l : ${lecturers}"
+                            th:value="${l.personId}"
+                            th:text="${l.name + ' (' + l.email + ')'}">
+                    </option>
+                </select>
+
+                <button type="submit" class="btn btn-style btn-style-3 mt-2">Assign</button>
+            </div>
+        </form>
+    </td>
+</tr>
+
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="col-md-8 login-center d-flex align-items-center flex-wrap gap-2">
+                    <button class="btn btn-style btn-style-3"
+                            type="button"
+                            data-bs-toggle="modal"
+                            data-bs-target="#createLecturerModal">
+                        Create Lecturer
+                    </button>
+
+                    <button class="btn btn-warning"
+                            type="button"
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteLecturerModal">
+                        Delete Lecturer
+                    </button>
+
+                    <a th:href="@{/dashboard}" class="btn btn-style btn-style-3 ms-auto">Back</a>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Create Lecturer Modal -->
+        <div class="modal fade login-block" id="createLecturerModal" tabindex="-1" role="dialog"
+             aria-labelledby="createLecturerModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header border-bottom-0">
+                        <h5 class="modal-title" id="createLecturerModalLabel">Create Lecturer</h5>
+                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+
+                    <form th:action="@{/admin/createLecturer}" method="post" class="signin-form" th:object="${person}">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                        <div class="modal-body">
+                            <div class="input-grids">
+                                <label class="control-label" for="name">Name</label>
+                                <input id="name" type="text" class="contact-input"
+                                       th:field="*{name}" placeholder="Enter lecturer name" required />
+
+                                <label class="control-label" for="email">Email</label>
+                                <input id="email" type="email" class="contact-input"
+                                       th:field="*{email}" placeholder="Enter lecturer email" required />
+
+                                <label class="control-label" for="mobileNumber">Mobile Number</label>
+                                <input id="mobileNumber" type="text" class="contact-input"
+                                       th:field="*{mobileNumber}" placeholder="Enter mobile number" required />
+
+                                <label class="control-label" for="pwd">Password</label>
+                                <input id="pwd" type="password" class="contact-input"
+                                       th:field="*{pwd}" placeholder="Enter password" required />
+                            </div>
+                        </div>
+
+                        <div class="modal-footer border-top-0 d-flex justify-content-center">
+                            <button type="submit" class="btn btn-style btn-style-3">Create</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Lecturer Modal -->
+        <div class="modal fade login-block" id="deleteLecturerModal" tabindex="-1" role="dialog"
+             aria-labelledby="deleteLecturerModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header border-bottom-0">
+                        <h5 class="modal-title" id="deleteLecturerModalLabel">Delete Lecturer</h5>
+                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+
+                    <form th:action="@{/admin/deleteLecturer}" method="post" class="signin-form" style="margin:0;">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                        <div class="modal-body">
+                            <div class="alert alert-danger" style="margin-bottom:12px;">
+                                Kujdes: Lecturer do të hiqet nga të gjitha kurset ku është i caktuar dhe pastaj do të fshihet.
+                            </div>
+
+                            <div class="input-grids">
+                                <label class="control-label" for="deleteLecturerId">Select Lecturer</label>
+                                <select id="deleteLecturerId" class="contact-input" name="lecturerId" required>
+                                    <option value="" disabled selected>Select lecturer</option>
+                                    <option th:each="l : ${lecturers}"
+                                            th:value="${l.personId}"
+                                            th:text="${l.name + ' (' + l.email + ')'}">
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer border-top-0 d-flex justify-content-center">
+                            <button type="button" class="btn btn-style btn-style-3" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-style btn-style-3">Delete</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div th:replace="~{footer :: footer}">...</div>
+
+<!-- Js scripts (same pattern as other pages so dark mode works) -->
+<button onclick="topFunction()" id="movetop" title="Go to top">
+    <span class="fas fa-level-up-alt" aria-hidden="true"></span>
+</button>
+
+<script>
+    window.onscroll = function () { scrollFunction() };
+
+    function scrollFunction() {
+        if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+            document.getElementById("movetop").style.display = "block";
+        } else {
+            document.getElementById("movetop").style.display = "none";
+        }
+    }
+
+    function topFunction() {
+        document.body.scrollTop = 0;
+        document.documentElement.scrollTop = 0;
+    }
+</script>
+
+<script src="/assets/js/jquery-3.3.1.min.js"></script>
+<script src="/assets/js/theme-change.js"></script>
+
+<script>
+    $(window).on("scroll", function () {
+        var scroll = $(window).scrollTop();
+        if (scroll >= 80) {
+            $("#site-header").addClass("nav-fixed");
+        } else {
+            $("#site-header").removeClass("nav-fixed");
+        }
+    });
+
+    $(".navbar-toggler").on("click", function () {
+        $("header").toggleClass("active");
+    });
+
+    $(document).on("ready", function () {
+        if ($(window).width() > 991) {
+            $("header").removeClass("active");
+        }
+        $(window).on("resize", function () {
+            if ($(window).width() > 991) {
+                $("header").removeClass("active");
+            }
+        });
+    });
+</script>
+
+<script>
+    $(function () {
+        $('.navbar-toggler').click(function () {
+            $('body').toggleClass('noscroll');
+        })
+    });
+</script>
+
+<script src="/assets/js/bootstrap.min.js"></script>
+</body>
+</html>

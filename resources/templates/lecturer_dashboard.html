@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lecturer Dashboard</title>
+    <link rel="stylesheet" href="/assets/css/style-starter.css">
+</head>
+<body>
+
+<div th:replace="~{header :: header}">...</div>
+
+<section class="inner-banner py-5">
+    <div class="w3l-breadcrumb py-lg-5">
+        <div class="container pt-4 pb-sm-4">
+            <h4 class="inner-text-title pt-5">Lecturer Dashboard</h4>
+        </div>
+    </div>
+</section>
+
+<section class="w3l-contact py-5">
+    <div class="container py-md-5 py-4">
+        <div class="title-main text-center mx-auto mb-md-5 mb-4" style="max-width:600px;">
+            <h3 class="title-style">Kurset e mia</h3>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Fees</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(courses)}">
+                    <td colspan="3">Nuk keni kurse te caktuara.</td>
+                </tr>
+                <tr th:each="c : ${courses}">
+                    <td>
+                        <a th:href="@{/lecturer/course/{id}/details(id=${c.courseId})}"
+                           th:text="${c.name}">
+                            Course Name
+                        </a>
+                    </td>
+                    <td th:text="${c.fees}">0</td>
+                    <td>
+                        <a class="btn btn-style btn-style-3" th:href="@{/lecturer/course/{id}(id=${c.courseId})}">
+                            Manage
+                        </a>
+                        <a class="btn btn-style btn-style-3" th:href="@{/lecturer/course/{id}/students(id=${c.courseId})}">
+                            Students
+                        </a>
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-4">
+            <a th:href="@{/dashboard}" class="btn btn-style btn-style-3">Back to Dashboard</a>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{footer :: footer}">...</div>
+
+<script src="/assets/js/jquery-3.3.1.min.js"></script>
+<script src="/assets/js/theme-change.js"></script>
+<script src="/assets/js/bootstrap.min.js"></script>
+</body>
+</html>

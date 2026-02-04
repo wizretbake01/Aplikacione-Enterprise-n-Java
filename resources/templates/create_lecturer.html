@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create Lecturer</title>
+    <link rel="stylesheet" href="/assets/css/style-starter.css">
+</head>
+<body>
+
+<div th:replace="~{header :: header}">...</div>
+
+<section class="inner-banner py-5">
+    <div class="w3l-breadcrumb py-lg-5">
+        <div class="container pt-4 pb-sm-4">
+            <h4 class="inner-text-title pt-5">Admin</h4>
+            <ul class="breadcrumbs-custom-path">
+                <li><a th:href="@{/dashboard}">Dashboard</a></li>
+                <li class="active"><i class="fas fa-angle-right"></i>Create Lecturer</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="w3l-contact py-5" id="contact">
+    <div class="container py-md-5 py-4">
+
+        <div class="title-main text-center mx-auto mb-md-5 mb-4" style="max-width:600px;">
+            <h3 class="title-style">Create Lecturer</h3>
+        </div>
+
+        <div class="row login-block">
+            <div class="col-md-7 login-center">
+
+                <div class="alert alert-danger" th:if="${param.error}">
+                    Email already exists.
+                </div>
+                <div class="alert alert-success" th:if="${param.success}">
+                    Lecturer created successfully.
+                </div>
+
+                <form th:action="@{/admin/createLecturer}" method="post" class="signin-form" th:object="${person}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                    <div class="input-grids">
+                        <label class="control-label" for="name">Name:</label>
+                        <input type="text" id="name" class="contact-input" th:field="*{name}" required />
+
+                        <label class="control-label" for="email">Email:</label>
+                        <input type="email" id="email" class="contact-input" th:field="*{email}" required />
+
+                        <label class="control-label" for="mobileNumber">Mobile:</label>
+                        <input type="text" id="mobileNumber" class="contact-input" th:field="*{mobileNumber}" required />
+
+                        <label class="control-label" for="pwd">Password:</label>
+                        <input type="password" id="pwd" class="contact-input" th:field="*{pwd}" required />
+                    </div>
+
+                    <div class="col-md-8 login-center text-start">
+                        <button type="submit" class="btn btn-style btn-style-3 text-left">Create</button>
+                        <a th:href="@{/dashboard}" class="btn btn-style btn-style-3 text-left">Back</a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div th:replace="~{footer :: footer}">...</div>
+<script src="/assets/js/bootstrap.min.js"></script>
+</body>
+</html>

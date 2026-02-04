@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Course - ' + ${course.name}">Course Details</title>
+    <link href="//fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/style-starter.css">
+
+    <style>
+        /* Full description: keep inside column and wrap long words/URLs */
+        .course-full-desc {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word; /* fallback */
+            white-space: normal;
+        }
+
+        /* Optional: keep materials list structured too (if long filenames) */
+        .material-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .material-name {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        @media (max-width: 576px) {
+            .material-row {
+                flex-wrap: wrap;
+                align-items: flex-start;
+            }
+            .material-name {
+                white-space: normal;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{header :: header}">...</div>
+
+<section class="inner-banner py-5">
+    <div class="w3l-breadcrumb py-lg-5">
+        <div class="container pt-4 pb-sm-4">
+            <h4 class="inner-text-title pt-5" th:text="${course.name}">Course</h4>
+            <ul class="breadcrumbs-custom-path">
+                <li><a th:href="@{/home}">Home</a></li>
+                <li><a th:href="@{/courses}">Courses</a></li>
+                <li class="active"><i class="fas fa-angle-right"></i>Details</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<div class="container py-md-5 py-4">
+    <div class="row">
+        <div class="col-lg-5">
+            <img class="img-fluid"
+     th:src="@{/course-image/{id}(id=${course.courseId}, v=${#dates.createNow().time})}"
+     alt="course image"/>
+        </div>
+
+        <div class="col-lg-7 mt-lg-0 mt-4">
+            <h3 th:text="${course.name}">Course Name</h3>
+            <p class="mt-2"><strong>Fees:</strong> <span th:text="${course.fees}">0</span></p>
+
+            <h5 class="mt-4">Full description</h5>
+            <p class="course-full-desc"
+               th:text="${#strings.isEmpty(course.description) ? 'No description provided.' : course.description}">
+                Description
+            </p>
+
+            <hr class="my-4"/>
+
+            <div sec:authorize="hasRole('STUDENT')">
+                <!-- Enrollment status + requests -->
+                <div th:if="${!isEnrolled}">
+                    <p><strong>Status:</strong> Not enrolled</p>
+
+                    <div th:if="${enrollRequestSent}">
+                        <p><strong>Enrollment request:</strong> already sent (only once allowed)</p>
+                    </div>
+
+                    <div th:if="${!enrollRequestSent}">
+                        <form th:action="@{/student/courses/{id}/request-enroll(id=${course.courseId})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button class="btn btn-style btn-style-3" type="submit">Request enrollment</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div th:if="${isEnrolled}">
+                    <p><strong>Status:</strong> You are enrolled in this course</p>
+
+                    <div th:if="${unenrollRequestSent}">
+                        <p><strong>Unenroll request:</strong> already sent (only once allowed)</p>
+                    </div>
+
+                    <div th:if="${!unenrollRequestSent}">
+                        <form th:action="@{/student/courses/{id}/request-unenroll(id=${course.courseId})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button class="btn btn-style btn-style-3" type="submit">Request unenroll</button>
+                        </form>
+                    </div>
+                </div>
+
+                <hr class="my-4"/>
+
+                <!-- Rating section -->
+                <h5>Rate this course (1–5)</h5>
+
+                <div th:if="${myRating != null}">
+                    <p>
+                        Your rating:
+                        <strong th:text="${myRating.ratingValue}">5</strong>/5
+                        (You can rate only once.)
+                    </p>
+                </div>
+
+                <div th:if="${myRating == null}">
+                    <form th:action="@{/student/courses/{id}/rate(id=${course.courseId})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                        <select class="form-select" name="ratingValue" required>
+                            <option value="" selected disabled>Select rating</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                        </select>
+
+                        <button class="btn btn-style btn-style-3 mt-3" type="submit">Submit rating</button>
+                    </form>
+                </div>
+
+                <hr class="my-4"/>
+
+                <!-- Materials only if enrolled -->
+                <div th:if="${isEnrolled}">
+                    <h5>Course materials</h5>
+
+                    <div th:if="${#lists.isEmpty(materials)}">
+                        <p>No materials uploaded yet.</p>
+                    </div>
+
+                    <ul class="list-unstyled" th:if="${!#lists.isEmpty(materials)}">
+                        <li class="material-row py-2 border-bottom"
+                            th:each="m : ${materials}">
+                            <span class="material-name" th:text="${m.fileName}">Material name</span>
+                            <a class="btn btn-sm btn-style"
+                               th:href="@{/student/courses/materials/{id}/download(id=${m.materialId})}">
+                                Download
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{footer :: footer}">...</div>
+
+<script src="/assets/js/jquery-3.3.1.min.js"></script>
+<script src="/assets/js/theme-change.js"></script>
+<script src="/assets/js/bootstrap.min.js"></script>
+</body>
+</html>

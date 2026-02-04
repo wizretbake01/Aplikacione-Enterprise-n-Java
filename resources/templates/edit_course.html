@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="utf-8">
+    <title>Edit Course</title>
+    <link rel="stylesheet" href="/assets/css/style-starter.css">
+
+    <style>
+        /* Preview (keep it consistent with site cards) */
+        .course-image-preview {
+            width: 100%;
+            max-width: 420px;          /* keeps it from stretching too wide on large screens */
+            aspect-ratio: 16 / 9;      /* fixed shape */
+            height: 220px;             /* fallback for browsers that ignore aspect-ratio */
+            object-fit: cover;         /* crop nicely */
+            object-position: center;   /* keep center */
+            border-radius: 10px;
+            border: 2px solid #eee;
+            background: #f7f7f7;
+            display: block;
+        }
+        .preview-note {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{header :: header}">...</div>
+
+<section class="inner-banner py-5">
+    <div class="w3l-breadcrumb py-lg-5">
+        <div class="container pt-4 pb-sm-4">
+            <h4 class="inner-text-title pt-5">Edit Course</h4>
+            <ul class="breadcrumbs-custom-path">
+                <li><a th:href="@{/home}">Home</a></li>
+                <li><a th:href="@{/admin/displayCourses}">Courses</a></li>
+                <li class="active"><i class="fas fa-angle-right"></i>Edit</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="w3l-contact py-5" id="edit-course">
+    <div class="container py-md-5 py-4">
+        <div class="title-main text-center mx-auto mb-md-5 mb-4" style="max-width:500px;">
+            <h3 class="title-style">Edit Course</h3>
+        </div>
+
+        <div class="row login-block">
+            <div class="col-md-10 login-center">
+
+                <div class="alert alert-danger" th:if="${param.error}" th:text="'Invalid data. Please try again.'"></div>
+
+                <form th:action="@{/admin/updateCourse}"
+                      method="post"
+                      enctype="multipart/form-data"
+                      th:object="${course}"
+                      class="signin-form">
+
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <input type="hidden" th:field="*{courseId}" />
+
+                    <div class="row">
+                        <div class="col-lg-7">
+                            <div class="input-grids">
+                                <label class="control-label" for="name">Name:</label>
+                                <input id="name" class="contact-input" type="text" th:field="*{name}" required />
+
+                                <label class="control-label" for="fees">Fees:</label>
+                                <input id="fees" class="contact-input" type="text" th:field="*{fees}" />
+
+                                <label class="control-label" for="description">Description:</label>
+                                <textarea id="description"
+                                          class="contact-input"
+                                          th:field="*{description}"
+                                          rows="4"
+                                          maxlength="600"></textarea>
+
+                                <label class="control-label" for="courseImageFile">Replace Image (optional):</label>
+                                <input id="courseImageFile" name="courseImageFile" class="contact-input" type="file" accept="image/*" />
+                            </div>
+
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-style btn-style-3 text-left">Save</button>
+                                <a th:href="@{/admin/displayCourses}" class="btn btn-style btn-style-3 text-left">Back</a>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-5 mt-4 mt-lg-0">
+                            <label class="control-label" style="font-weight:600;">Current / New Image Preview:</label>
+                            <img id="courseImagePreview"
+                                 class="course-image-preview"
+                                 th:src="@{/course-image/{id}(id=${course.courseId}, v=${#dates.createNow().time})}"
+                                 alt="Course image preview" />
+                            <div class="preview-note">
+                                Zgjidh një foto të re dhe do shfaqet këtu para se ta ruash.
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{footer :: footer}">...</div>
+
+<script src="/assets/js/jquery-3.3.1.min.js"></script>
+<script src="/assets/js/theme-change.js"></script>
+<script src="/assets/js/bootstrap.min.js"></script>
+
+<script type="text/javascript">
+    (function () {
+        const input = document.getElementById("courseImageFile");
+        const preview = document.getElementById("courseImagePreview");
+        if (!input || !preview) return;
+
+        input.addEventListener("change", function () {
+            const file = input.files && input.files[0];
+            if (!file) return;
+
+            if (!file.type || !file.type.startsWith("image/")) {
+                input.value = "";
+                return;
+            }
+
+            const url = URL.createObjectURL(file);
+            preview.src = url;
+
+            preview.onload = function () {
+                URL.revokeObjectURL(url);
+            };
+        });
+    })();
+</script>
+</body>
+</html>
